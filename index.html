@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Spannungsteiler – LDR</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #eef6fb;
+    font-size: 22px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* SCHALTUNG */
+.visual {
+    height: 45%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+svg {
+    width: 100%;
+    max-width: 900px;
+}
+
+/* Labels */
+.label {
+    font-size: 14px;
+    fill: red;
+}
+
+.polarity {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* CONTROLS */
+.controls {
+    height: 55%;
+    background: white;
+    padding: 10px;
+    font-size: 20px;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+/* hell/dunkel jetzt über Slider */
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    margin-bottom: 2px;
+}
+
+.value {
+    margin: 4px 0;
+}
+
+.box {
+    border: 2px solid #333;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #f7f7f7;
+    font-size: 18px;
+}
+
+.block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+hr {
+    margin: 6px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="visual">
+
+<svg viewBox="-20 0 420 220">
+
+<!-- Spannungspfeil -->
+<line x1="20" y1="60" x2="20" y2="160" stroke="black" stroke-width="2"/>
+<polygon points="20,160 14,150 26,150" fill="black"/>
+
+<!-- Uin -->
+<text x="12" y="110" text-anchor="end">
+    U<tspan baseline-shift="sub" font-size="12">in</tspan>
+</text>
+
+<!-- Batterie -->
+<line x1="60" y1="60" x2="60" y2="95" stroke="black" stroke-width="3"/>
+<line x1="50" y1="95" x2="70" y2="95" stroke="black" stroke-width="4"/>
+<line x1="55" y1="110" x2="65" y2="110" stroke="black" stroke-width="2"/>
+<line x1="60" y1="110" x2="60" y2="170" stroke="black" stroke-width="3"/>
+
+<text x="72" y="98" class="polarity">+</text>
+<text x="72" y="114" class="polarity">−</text>
+
+<!-- Leitung -->
+<line x1="60" y1="60" x2="140" y2="60" stroke="black" stroke-width="3"/>
+
+<!-- R1 -->
+<rect x="140" y="45" width="60" height="30" fill="none" stroke="black" stroke-width="3"/>
+<text x="150" y="65">
+    R<tspan baseline-shift="sub" font-size="12">1</tspan>
+</text>
+
+<!-- Knoten -->
+<line x1="200" y1="60" x2="220" y2="60" stroke="black" stroke-width="3"/>
+<circle cx="220" cy="60" r="3" fill="black"/>
+
+<!-- LDR -->
+<rect x="220" y="45" width="60" height="30" fill="none" stroke="black" stroke-width="3"/>
+
+<!-- Pfeile DIAGONAL auf obere Kante -->
+<line x1="200" y1="20" x2="235" y2="45" stroke="black" stroke-width="2"/>
+<polygon points="235,45 227,41 231,37" fill="black"/>
+
+<line x1="215" y1="15" x2="255" y2="45" stroke="black" stroke-width="2"/>
+<polygon points="255,45 247,41 251,37" fill="black"/>
+
+<!-- Beschriftung -->
+<text x="235" y="65">LDR</text>
+
+<!-- Rückleitung -->
+<line x1="280" y1="60" x2="320" y2="60" stroke="black" stroke-width="3"/>
+<line x1="320" y1="60" x2="320" y2="170" stroke="black" stroke-width="3"/>
+<line x1="320" y1="170" x2="60" y2="170" stroke="black" stroke-width="3"/>
+<line x1="60" y1="170" x2="60" y2="110" stroke="black" stroke-width="3"/>
+
+<!-- Spannungen -->
+<text id="u1Label" x="170" y="95" text-anchor="middle" class="label"></text>
+<text id="u2Label" x="250" y="95" text-anchor="middle" class="label"></text>
+
+</svg>
+
+</div>
+
+<div class="controls">
+
+<h2>Spannungsteiler mit LDR</h2>
+
+<p>Uin = <b>10 V</b></p>
+
+<p>R₁ = <b>1 Ω</b></p>
+
+<p>LDR</p>
+
+<!-- Labels jetzt ÜBER Slider -->
+<div class="slider-labels">
+<span>hell</span>
+<span>dunkel</span>
+</div>
+
+<input type="range" min="1" max="10" value="5" id="r2">
+
+<!-- Trennlinie UNTER Slider -->
+<hr>
+
+<div class="block">
+<div class="value">
+R₁: <b>1 Ω</b><br>
+LDR: <b><span id="r2Val"></span> Ω</b>
+</div>
+<div class="box">
+R₁/LDR = <span id="rRatio"></span>
+</div>
+</div>
+
+<hr>
+
+<div class="block">
+<div class="value">
+U₁: <b><span id="u1"></span> V</b><br>
+U₂: <b><span id="u2"></span> V</b>
+</div>
+<div class="box">
+U₁/U₂ = <span id="uRatio"></span>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const r2 = document.getElementById("r2");
+
+const r2Val = document.getElementById("r2Val");
+const u1 = document.getElementById("u1");
+const u2 = document.getElementById("u2");
+
+const u1Label = document.getElementById("u1Label");
+const u2Label = document.getElementById("u2Label");
+
+const rRatio = document.getElementById("rRatio");
+const uRatio = document.getElementById("uRatio");
+
+const R1 = 1;
+const Uin = 10;
+
+function update() {
+
+    let R2 = parseInt(r2.value);
+
+    let total = R1 + R2;
+
+    let U1 = Uin * (R1 / total);
+    let U2 = Uin * (R2 / total);
+
+    r2Val.innerText = R2;
+
+    u1.innerText = U1.toFixed(2);
+    u2.innerText = U2.toFixed(2);
+
+    u1Label.textContent = `U₁ = ${U1.toFixed(2)} V`;
+    u2Label.textContent = `U₂ = ${U2.toFixed(2)} V`;
+
+    rRatio.innerText = (R1 / R2).toFixed(2);
+    uRatio.innerText = (U1 / U2).toFixed(2);
+}
+
+r2.oninput = update;
+
+update();
+
+</script>
+
+</body>
+</html>
